@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portail Éducatif | Dark Mode</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+        }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen pb-12">
+
+<header class="bg-slate-900/50 border-b border-slate-800 py-8 mb-8 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4">
+        <h1 class="text-3xl font-bold text-white tracking-tight">Portail d’accès – <span class="text-blue-400">MS INTERFACE</span></h1>
+        <p class="text-slate-400 mt-2 flex items-center gap-2">
+            <i class="fa-solid fa-server text-xs text-blue-500"></i>
+            BOUALLOU Tarek - ELOUFIR Walid
+
+        </p>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4">
+
+    <div th:if="${msg != null}" class="mb-6 p-4 bg-emerald-500/10 border-l-4 border-emerald-500 text-emerald-400 rounded shadow-lg flex items-center gap-3">
+        <i class="fa-solid fa-circle-check"></i>
+        <span th:text="${msg}">Message</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <section class="bg-slate-800/50 rounded-xl shadow-2xl border border-slate-700 overflow-hidden">
+            <div class="p-6 border-b border-slate-700 bg-slate-800/80">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-graduate text-blue-400"></i> Étudiants
+                </h2>
+            </div>
+
+            <div class="p-6">
+                <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Ajouter un étudiant</h3>
+                <form th:action="@{/ui/etudiants}" method="post" th:object="${newEtudiant}" class="space-y-3 mb-8">
+                    <div class="flex flex-col gap-3">
+                        <input type="text" th:field="*{nom}" placeholder="Nom complet" required
+                               class="w-full bg-slate-900/50 px-4 py-2 rounded-lg border border-slate-700 text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+                        <input type="email" th:field="*{email}" placeholder="adresse@email.com"
+                               class="w-full bg-slate-900/50 px-4 py-2 rounded-lg border border-slate-700 text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2 rounded-lg transition-all shadow-lg active:scale-95">
+                            <i class="fa-solid fa-plus mr-2 text-xs"></i>Créer l'étudiant
+                        </button>
+                    </div>
+                </form>
+
+                <div th:if="${#lists.isEmpty(etudiants)}" class="text-center py-8 text-slate-500 italic bg-slate-900/30 rounded-lg border border-dashed border-slate-700">
+                    Aucun étudiant enregistré.
+                </div>
+
+                <div class="overflow-x-auto" th:if="${!#lists.isEmpty(etudiants)}">
+                    <table class="w-full text-left">
+                        <thead>
+                        <tr class="text-slate-500 text-[10px] uppercase tracking-[0.2em] border-b border-slate-700">
+                            <th class="pb-3 font-medium">Nom / Email</th>
+                            <th class="pb-3 font-medium text-right">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700/50">
+                        <tr th:each="e : ${etudiants}" class="group hover:bg-slate-700/30 transition-colors">
+                            <td class="py-4">
+                                <div class="font-semibold text-slate-200" th:text="${e.nom}">Nom</div>
+                                <div class="text-xs text-slate-500" th:text="${e.email}">email@test.com</div>
+                            </td>
+                            <td class="py-4 text-right">
+                                <div class="flex justify-end gap-1">
+                                    <a th:href="@{'/ui/etudiants/' + ${e.id}}" class="p-2 text-blue-400 hover:bg-blue-400/10 rounded-lg transition-colors" title="Voir">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                    <a th:href="@{'/ui/etudiants/' + ${e.id} + '/edit'}" class="p-2 text-slate-400 hover:bg-slate-400/10 rounded-lg transition-colors" title="Modifier">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+                                    <form th:action="@{'/ui/etudiants/' + ${e.id} + '/delete'}" method="post" class="inline" onsubmit="return confirm('Supprimer cet étudiant ?');">
+                                        <button type="submit" class="p-2 text-rose-400 hover:bg-rose-400/10 rounded-lg transition-colors">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-slate-800/50 rounded-xl shadow-2xl border border-slate-700 overflow-hidden self-start">
+            <div class="p-6 border-b border-slate-700 bg-slate-800/80">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-purple-400"></i> Détails
+                </h2>
+            </div>
+
+            <div class="p-6">
+                <div th:if="${details == null}" class="text-center py-12">
+                    <div class="w-16 h-16 bg-slate-900 text-slate-700 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl border border-slate-700">
+                        <i class="fa-solid fa-fingerprint"></i>
+                    </div>
+                    <p class="text-slate-500 text-sm">Sélectionnez un étudiant pour voir son profil.</p>
+                </div>
+
+                <div th:if="${details != null}" class="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                    <div class="mb-6 p-4 bg-purple-500/10 rounded-lg border border-purple-500/20">
+                        <h3 class="font-bold text-purple-300 text-lg" th:text="${details.etudiant.nom}">Nom Étudiant</h3>
+                        <p class="text-purple-400/70 text-sm flex items-center gap-2">
+                            <span class="bg-purple-500/20 px-2 py-0.5 rounded text-[10px] font-bold border border-purple-500/30 text-purple-300 uppercase">ID [[${details.etudiant.id}]]</span>
+                            [[${details.etudiant.email}]]
+                        </p>
+                    </div>
+
+                    <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Nouvel examen</h4>
+                    <form th:action="@{/ui/examens}" method="post" th:object="${newExamen}" class="space-y-3 mb-8">
+                        <input type="hidden" th:field="*{etudiantId}"/>
+                        <div class="flex flex-col gap-2">
+                            <input type="text" th:field="*{sujet}" placeholder="Sujet de l'examen" required
+                                   class="w-full bg-slate-900/50 px-4 py-2 rounded-lg border border-slate-700 text-white outline-none focus:ring-2 focus:ring-purple-500 transition-all">
+                            <input type="date" th:field="*{dateExamen}" required
+                                   class="w-full bg-slate-900/50 px-4 py-2 rounded-lg border border-slate-700 text-slate-400 outline-none focus:ring-2 focus:ring-purple-500 transition-all">
+                            <button type="submit" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-semibold py-2 rounded-lg transition-all shadow-lg active:scale-95">
+                                Enregistrer l'examen
+                            </button>
+                        </div>
+                    </form>
+
+                    <h4 class="font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2 flex justify-between items-center text-sm">
+                        Historique des Examens
+                    </h4>
+
+                    <ul th:if="${!#lists.isEmpty(details.examens)}" class="space-y-2">
+                        <li th:each="x : ${details.examens}" class="flex items-center justify-between p-3 bg-slate-900/40 border border-slate-700 rounded-lg group">
+                            <div>
+                                <div class="text-sm font-medium text-slate-300" th:text="${x.sujet}">Sujet</div>
+                                <div class="text-[10px] text-slate-500 uppercase" th:text="${x.dateExamen}">Date</div>
+                            </div>
+                            <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <a th:href="@{'/ui/examens/' + ${x.id} + '/edit?etudiantId=' + ${details.etudiant.id}}" class="text-slate-500 hover:text-purple-400 p-1">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </a>
+                                <form th:action="@{'/ui/examens/' + ${x.id} + '/delete'}" method="post">
+                                    <input type="hidden" name="etudiantId" th:value="${details.etudiant.id}">
+                                    <button type="submit" class="text-slate-500 hover:text-rose-400 p-1">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-slate-800/50 rounded-xl shadow-2xl border border-slate-700 overflow-hidden">
+            <div class="p-6 border-b border-slate-700 bg-slate-800/80">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-orange-400"></i> Catalogue Cours
+                </h2>
+            </div>
+
+            <div class="p-6">
+                <form th:action="@{/ui/cours}" method="post" th:object="${newCours}" class="mb-8">
+                    <div class="flex gap-2">
+                        <input type="text" th:field="*{titre}" placeholder="Titre..." required
+                               class="flex-1 bg-slate-900/50 px-4 py-2 rounded-lg border border-slate-700 text-white focus:ring-2 focus:ring-orange-500 outline-none">
+                        <button type="submit" class="bg-orange-500 hover:bg-orange-400 text-white px-4 rounded-lg transition-all active:scale-90">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="space-y-3">
+                    <div th:each="c : ${cours}" class="flex items-center justify-between p-4 bg-slate-900/30 rounded-xl border border-slate-700/50 hover:border-orange-500/50 transition-all hover:translate-x-1">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center text-[10px] font-bold text-orange-400 border border-orange-500/20" th:text="${c.id}">1</div>
+                            <span class="font-medium text-slate-300" th:text="${c.titre}">Titre</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <a th:href="@{'/ui/cours/' + ${c.id} + '/edit'}" class="text-slate-600 hover:text-orange-400">
+                                <i class="fa-solid fa-pen-to-square text-sm"></i>
+                            </a>
+                            <form th:action="@{'/ui/cours/' + ${c.id} + '/delete'}" method="post">
+                                <button type="submit" class="text-slate-600 hover:text-rose-400">
+                                    <i class="fa-solid fa-trash-can text-sm"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="mt-12 text-center space-y-4">
+        <div class="inline-flex flex-wrap justify-center gap-4 px-6 py-3 bg-slate-800/30 rounded-full border border-slate-700 text-[11px] text-slate-500 uppercase tracking-widest">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-microchip text-blue-500"></i> Thymeleaf Node</span>
+            <span class="text-slate-700">|</span>
+            <span class="flex items-center gap-2"><i class="fa-solid fa-network-wired text-purple-500"></i> Gateway Port 8080</span>
+            <span class="text-slate-700">|</span>
+            <span class="flex items-center gap-2"><i class="fa-solid fa-database text-orange-500"></i> Feign Client</span>
+        </div>
+    </footer>
+</main>
+
+</body>
+</html>
